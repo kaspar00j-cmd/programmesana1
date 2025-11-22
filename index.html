@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLUS - Ķīmijas laboratorijas uzskaites sistēma</title>
+    <style>
+        /* Pamatstili un globālais izkārtojums */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            min-height: 80vh;
+            display: none; /* Visas formas sākotnēji paslēptas */
+        }
+
+        .container.active {
+            display: block; /* Pašreiz aktīvā forma */
+        }
+
+        /* ----------------------------------- */
+        /* Stili pogām un ievades laukiem */
+        /* ----------------------------------- */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+        .btn-secondary:hover {
+            background-color: #e9f5ff;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* ----------------------------------- */
+        /* 1. Forma un 2. Forma (Pirmais Skats) */
+        /* ----------------------------------- */
+        .login-layout {
+            display: flex;
+            height: 80vh;
+        }
+        @media (max-width: 768px) {
+            .login-layout {
+                flex-direction: column;
+                height: auto;
+            }
+        }
+
+        .blue-side {
+            flex: 1;
+            background-color: #007bff; /* Mainīt uz precīzāku zilo toni, ja nepieciešams */
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            text-align: center;
+        }
+        .blue-side img {
+            max-width: 80%;
+            height: auto;
+        }
+        .blue-side h2 { margin-bottom: 5px; }
+        .blue-side p { font-size: 14px; }
+        
+        .white-side {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 1. Forma specifiskie stili */
+        #forma1 .white-side h1 {
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+        #forma1 .white-side small {
+            color: #555;
+            display: block;
+            margin-bottom: 20px;
+        }
+        #forma1 .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        #forma1 .login-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 2. Forma specifiskie stili */
+        #forma2 .white-side h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        #forma2 .white-side .button-group button {
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        /* ----------------------------------- */
+        /* 3. Forma (Publiskā Datubāze) */
+        /* ----------------------------------- */
+        #forma3 {
+            padding: 20px;
+        }
+        #forma3 .header {
+            margin-bottom: 20px;
+        }
+        #forma3 .header h1 {
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+        #forma3 .header p {
+            color: #555;
+            margin-top: 0;
+        }
+        #forma3 .back-link {
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: block;
+            cursor: pointer;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .filter-group button {
+            margin-right: 10px;
+            margin-bottom: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .data-table th, .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        .data-table th {
+            background-color: #007bff;
+            color: white;
+            font-weight: normal;
+        }
+        .data-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        .data-table .row-type-vielas {
+            /* Viela rindu stili, ja nepieciešams */
+        }
+        .data-table .row-type-aprikojums {
+            /* Aprīkojums rindu stili, ja nepieciešams */
+        }
+
+        /* Aktīvā filtra poga */
+        .filter-group .btn-active {
+            background-color: #0056b3;
+            color: white;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="forma-container">
+
+    <div id="forma1" class="container active">
+        <div class="login-layout">
+            <div class="blue-side">
+                <h2>Esi sveicināts KLUS</h2>
+                <p>Tavas laboratorijas uzskaites sistēma</p>
+                <img src="placeholder-labs.png" alt="Laboratorijas ilustrācija">
+            </div>
+            <div class="white-side">
+                <h1>Pieslēgties</h1>
+                <small>Ķīmijas laboratorijas uzskaites sistēmai</small>
+                
+                <form id="login-form">
+                    <label for="username">Lietotājvārds</label>
+                    <input type="text" id="username" name="username" required>
+                    
+                    <label for="password">Parole</label>
+                    <input type="password" id="password" name="password" required>
+                    
+                    <button type="submit" class="btn-primary">Pieslēgties</button>
+                    
+                    <div class="login-link">
+                        Neesi vēl reģistrēts? <a href="#" onclick="alert('Novirzīšana uz reģistrācijas lapu')">Izveidot profilu</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="forma2" class="container">
+        <div class="login-layout">
+            <div class="blue-side">
+                <h2>Esi sveicināts KLUS</h2>
+                <p>Tavas laboratorijas uzskaites sistēma</p>
+                <img src="placeholder-labs.png" alt="Laboratorijas ilustrācija">
+            </div>
+            <div class="white-side">
+                <h2>Ko Tu vēlies darīt šodien?</h2>
+                <p>Piekļūsti savas skolas laboratorijai vai aplūko publiski pieejamo informāciju un datus par laboratoriju</p>
+                
+                <div class="button-group">
+                    <button onclick="alert('Novirzīšana uz Privāto laboratorijas sarakstu')" class="btn-primary">Piekļūt savai laboratorijai</button>
+                    <button onclick="showForm('forma3')" class="btn-secondary">Piekļūt publiskiem datiem</button>
+                    <button onclick="showForm('forma1')" class="btn-secondary" style="margin-top: 40px;">Iziet (Pieslēgties)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="forma3" class="container">
+        <a href="#" class="back-link" onclick="showForm('forma2')">← Atpakaļ uz sākumlapu</a>
+        
+        <div class="header">
+            <h1>Publiskā datubāze</h1>
+            <p>Šajā datubāzē Tu vari apskatīt pieejamās vielas un aprīkojumu</p>
+        </div>
+        
+        <div class="filter-group">
+            <button id="filter-all" class="btn-primary btn-active" onclick="filterData('all')">Rādīt visu</button>
+            <button id="filter-vielas" class="btn-secondary" onclick="filterData('Viela')">Rādīt vielas</button>
+            <button id="filter-aprikojums" class="btn-secondary" onclick="filterData('Aprīkojums')">Rādīt aprīkojumu</button>
+            
+            <input type="text" id="search-input" placeholder="Meklēt..." style="width: 250px; display: inline-block; margin-left: 20px;">
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nosaukums</th>
+                    <th>Tips</th>
+                    <th>Apakštips</th>
+                    <th>Skaits</th>
+                    <th>Svars</th>
+                    <th>Komentāri</th>
+                </tr>
+            </thead>
+            <tbody id="data-table-body">
+                </tbody>
+        </table>
+        
+        <div style="text-align: right; margin-top: 20px;">
+             <button class="btn-primary" onclick="alert('Ziņot par kļūdu funkcionalitāte')">Ziņot par kļūdu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Parauga dati no 3. formas parauga tabulas [cite: 34, 40, 46, 53, 59, 66]
+    const labData = [
+        { ID: "K1042724", Nosaukums: "Katalizators", Tips: "Aprīkojums", Apakštips: "Trauks", Skaits: 23, Svars: "-", Komentari: "Daži komentāri" }, // [cite: 34, 35, 36, 37, 38, 39]
+        { ID: "K142723", Nosaukums: "Birete", Tips: "Aprīkojums", Apakštips: "Trauks", Skaits: 20, Svars: "-", Komentari: "Daži komentāri" }, // [cite: 40, 41, 42, 43, 44, 45]
+        { ID: "K042742", Nosaukums: "HCl", Tips: "Viela", Apakštips: "Skābe", Skaits: 19, Svars: 40, Komentari: "Daži komentāri" }, // [cite: 46, 47, 48, 49, 50, 51, 52]
+        { ID: "KUI042724", Nosaukums: "Kolba", Tips: "Aprīkojums", Apakštips: "Trauks", Skaits: 20, Svars: "-", Komentari: "Daži komentāri" }, // [cite: 53, 54, 55, 56, 57, 58]
+        { ID: "KL1042534", Nosaukums: "Fe", Tips: "Viela", Apakštips: "Metāls", Skaits: 48, Svars: 10, Komentari: "Daži komentāri" }, // [cite: 59, 60, 61, 62, 63, 64, 65]
+        { ID: "KL1442721", Nosaukums: "Na", Tips: "Viela", Apakštips: "Metāls", Skaits: 20, Svars: 20, Komentari: "Daži komentāri" } // [cite: 66, 67, 68, 69, 70, 71, 72]
+    ];
+
+    /**
+     * Kontrolē redzamo formu, mainot 'active' klasi.
+     * @param {string} formId - Tās formas ID, kas jārāda (e.g., 'forma1', 'forma2', 'forma3').
+     */
+    function showForm(formId) {
+        // Iegūst visus formu elementus
+        const forms = document.querySelectorAll('.container');
+        forms.forEach(form => {
+            // Paslēpj visas formas
+            form.classList.remove('active');
+        });
+
+        // Parāda pieprasīto formu
+        const activeForm = document.getElementById(formId);
+        if (activeForm) {
+            activeForm.classList.add('active');
+        }
+
+        // Īpaša apstrāde 3. formai
+        if (formId === 'forma3') {
+            renderTable(labData); // Renderē sākotnējo tabulu
+            updateFilterButtons('all'); // Iestata "Rādīt visu" kā aktīvu
+        }
+    }
+
+    /**
+     * Ievieto datus tabulā (3. forma).
+     * @param {Array<Object>} data - Dati, kas jāievieto.
+     */
+    function renderTable(data) {
+        const tbody = document.getElementById('data-table-body');
+        tbody.innerHTML = ''; // Notīra esošās rindas
+
+        data.forEach(item => {
+            const row = tbody.insertRow();
+            row.insertCell().textContent = item.ID;
+            row.insertCell().textContent = item.Nosaukums;
+            row.insertCell().textContent = item.Tips;
+            row.insertCell().textContent = item.Apakštips;
+            row.insertCell().textContent = item.Skaits;
+            row.insertCell().textContent = item.Svars === 0 ? '-' : item.Svars; // Ja svars 0, rāda '-'
+            row.insertCell().textContent = item.Komentari;
+        });
+    }
+
+    /**
+     * Filtrē datus (3. forma) pēc tipa.
+     * @param {string} filterType - 'all', 'Viela' vai 'Aprīkojums'.
+     */
+    function filterData(filterType) {
+        let filteredData = [];
+
+        if (filterType === 'all') {
+            filteredData = labData;
+        } else {
+            filteredData = labData.filter(item => item.Tips === filterType);
+        }
+        
+        renderTable(filteredData);
+        updateFilterButtons(filterType);
+    }
+
+    /**
+     * Atjaunina filtru pogu izskatu (3. forma).
+     * @param {string} activeFilter - Aktīvā filtra tips.
+     */
+    function updateFilterButtons(activeFilter) {
+        const buttons = document.querySelectorAll('.filter-group button');
+        buttons.forEach(btn => {
+            btn.classList.remove('btn-active', 'btn-primary');
+            btn.classList.add('btn-secondary');
+        });
+
+        const activeBtn = document.getElementById(`filter-${activeFilter.toLowerCase()}`);
+        if (activeBtn) {
+            activeBtn.classList.remove('btn-secondary');
+            activeBtn.classList.add('btn-active', 'btn-primary');
+        }
+    }
+
+    // Pāreja 1. $\rightarrow$ 2. (Pieslēgšanās)
+    document.getElementById('login-form').addEventListener('submit', function(event) {
+        event.preventDefault(); // Aptur formas iesniegšanu
+        // Šeit notiktu reāla autorizācijas pārbaude
+        showForm('forma2'); // Pāreja uz sākumformu
+    });
+
+    // Sākotnējā ielāde: parāda 1. formu
+    document.addEventListener('DOMContentLoaded', () => {
+        showForm('forma1');
+    });
+
+</script>
+
+</body>
+</html>
